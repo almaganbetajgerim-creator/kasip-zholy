@@ -50,8 +50,8 @@ section{padding:56px 0}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jin{position:absolute;inset:0;opacity:0;pointer-events:none;background:#14211f}
 .jin .blur{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(28px) brightness(.5) saturate(1.2);transform:scale(1.1)}
-.jin .pic{position:absolute;right:clamp(16px,4vw,64px);top:clamp(84px,13vh,130px);width:min(62vw,1040px,calc((100vh - 150px)*2.3));aspect-ratio:2.3/1;border-radius:28px;overflow:hidden;border:5px solid #fffdf8;box-shadow:0 30px 80px #000a;transform:translateY(calc((1 - var(--k,0))*40px)) scale(calc(.82 + .18*var(--k,0)));transform-origin:70% 40%}
-.jin .pic i{position:absolute;inset:0;background:var(--img) center/cover}
+.jin .pic{position:absolute;right:clamp(16px,4vw,64px);top:clamp(84px,13vh,130px);width:min(62vw,1040px,calc((100vh - var(--hh,64px) - var(--ph,340px) - 48px)*2.4));aspect-ratio:2.4/1;background:#0e1a19;border-radius:28px;overflow:hidden;border:5px solid #fffdf8;box-shadow:0 30px 80px #000a;transform:translateY(calc((1 - var(--k,0))*40px)) scale(calc(.82 + .18*var(--k,0)));transform-origin:70% 40%}
+.jin .pic i{position:absolute;inset:0;background:var(--img) center/contain no-repeat}
 .veil{position:absolute;inset:0;pointer-events:none;transition:opacity .6s;opacity:0}
 .stage[data-station="0"] .veil{opacity:1;background:linear-gradient(90deg,#f6f1e7 0%,#f6f1e7e0 24%,#f6f1e700 52%)}
 .stage[data-station="7"] .veil{opacity:1;background:linear-gradient(180deg,#0c3532f2 0%,#0f4a46cc 45%,#0f4a4600 75%)}
@@ -100,7 +100,7 @@ section{padding:56px 0}
  .jdots{left:auto;right:2px}.jdots button{height:30px}
  .mk .lb{display:none}.mk .pl{width:40px;height:40px;font-size:22px}
  .stage[data-station="0"] .mks{display:none}
- .jin .pic{left:12px;right:12px;top:calc(var(--hh,150px) + 10px);width:auto;aspect-ratio:1.2/1;border-radius:22px;border-width:4px;transform-origin:50% 30%}.jin .pic i{background-position:72% center}
+ .jin .pic{left:0;right:0;margin-inline:auto;top:calc(var(--hh,150px) + 10px);width:min(calc(100% - 24px),calc((100vh - var(--hh,150px) - var(--ph,340px) - 34px)*2.4));aspect-ratio:2.4/1;border-radius:18px;border-width:3px;transform-origin:50% 30%}
  .jhint{display:none}
 }
 .journey.flat{height:auto}.journey.flat .stage{position:relative;height:auto;min-height:80vh;background:#e9dfca url(map.webp) center/cover}
@@ -539,7 +539,7 @@ function all(){drawStatic();drawMap();drawTiles();drawQ();drawRadar();drawRes();
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ans[Math.min(S.q,Q.length-1)]=+b.dataset.k;if(S.q<Q.length-1)S.q++;save();drawQ();drawRadar();drawRes();if(done()===Q.length)$('result').scrollIntoView()});
 $('prev').onclick=()=>{if(S.q>0)S.q--;save();drawQ()};
 $('reset').onclick=()=>{S.ans={};S.q=0;save();drawQ();drawRadar();drawRes()};
-$('lkz').onclick=()=>{S.lang='kz';save();all();window.RB?.relang()};$('lru').onclick=()=>{S.lang='ru';save();all();window.RB?.relang()};
+$('lkz').onclick=()=>{S.lang='kz';save();all();window.RB?.relang();window.setHH?.()};$('lru').onclick=()=>{S.lang='ru';save();all();window.RB?.relang();window.setHH?.()};
 $('copy').onclick=async()=>{const l=L(),t=l.resT+topTypes().slice(0,3).map(t=>TN[S.lang][t[0]]).join(', ')+'\n'+ranked().map(r=>D(r.p).q+' — '+r.v+'%').join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent=l.copied}catch(e){}};
 $('askAi').onclick=()=>{$('ai').scrollIntoView();ask(L().sug[0])};
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
@@ -573,7 +573,7 @@ all();
 try{const ok=window.KJWorld&&KJWorld.start({root:$('home'),stage:$('stage'),canvas:$('gl'),mk:$('mks'),jin:$('jin'),panels:$('jps'),dots:$('jdots'),onStation:k=>window.RB?.station(k)});if(!ok)$('home').classList.add('flat')}
 catch(e){console.error(e);$('home').classList.add('flat')}
 route();
-const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');setHH();addEventListener('resize',setHH);
+window.setHH=()=>{const r=document.documentElement.style,j=document.querySelector('.jp:not(.hero):not(.fin)');r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');if(j)r.setProperty('--ph',Math.max(...[...document.querySelectorAll('.jp:not(.hero):not(.fin)')].map(e=>e.offsetHeight+parseFloat(getComputedStyle(e).bottom)))+'px')};setHH();addEventListener('resize',setHH);
 try{window.RB?.init({heads:'#homeView section:not(.journey) h2[data-i]',onResult:()=>{RB.countUp([...document.querySelectorAll('#types .pct,#rank strong')]);RB.bars('#rank .rb i')}})}catch(e){console.error(e)}
 const to=setTimeout(()=>{if(AI===undefined){AI=null;setStatus()}},12000);
 (async()=>{try{const s=await window.claude?.use?.('sample');clearTimeout(to);AI=s||null}catch(e){AI=null}setStatus()})();
