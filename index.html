@@ -49,9 +49,9 @@ section{padding:56px 0}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#f4ead8 0%,#efe2c9 55%,#e4d5b6 100%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jin{position:absolute;inset:0;opacity:0;pointer-events:none;background:#14211f}
-.jin .blur{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(24px) brightness(.7);transform:scale(1.1)}
-.jin .pic{position:absolute;inset:0 0 auto auto;width:min(72%,1100px);height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}
-.jin .pic i{position:absolute;inset:0 0 -22% 0;background:var(--img) center top/cover}
+.jin .blur{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(28px) brightness(.5) saturate(1.2);transform:scale(1.1)}
+.jin .pic{position:absolute;right:clamp(16px,4vw,64px);top:clamp(84px,13vh,130px);width:min(62vw,1040px,calc((100vh - 150px)*2.3));aspect-ratio:2.3/1;border-radius:28px;overflow:hidden;border:5px solid #fffdf8;box-shadow:0 30px 80px #000a;transform:translateY(calc((1 - var(--k,0))*40px)) scale(calc(.82 + .18*var(--k,0)));transform-origin:70% 40%}
+.jin .pic i{position:absolute;inset:0;background:var(--img) center/cover}
 .veil{position:absolute;inset:0;pointer-events:none;transition:opacity .6s;opacity:0}
 .stage[data-station="0"] .veil{opacity:1;background:linear-gradient(90deg,#f6f1e7 0%,#f6f1e7e0 24%,#f6f1e700 52%)}
 .stage[data-station="7"] .veil{opacity:1;background:linear-gradient(180deg,#0c3532f2 0%,#0f4a46cc 45%,#0f4a4600 75%)}
@@ -100,7 +100,7 @@ section{padding:56px 0}
  .jdots{left:auto;right:2px}.jdots button{height:30px}
  .mk .lb{display:none}.mk .pl{width:40px;height:40px;font-size:22px}
  .stage[data-station="0"] .mks{display:none}
- .jin .pic{width:100%;height:58%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+ .jin .pic{left:12px;right:12px;top:calc(var(--hh,150px) + 10px);width:auto;aspect-ratio:1.2/1;border-radius:22px;border-width:4px;transform-origin:50% 30%}.jin .pic i{background-position:72% center}
  .jhint{display:none}
 }
 .journey.flat{height:auto}.journey.flat .stage{position:relative;height:auto;min-height:80vh;background:#e9dfca url(map.webp) center/cover}
@@ -158,7 +158,7 @@ section{padding:56px 0}
 .ihead{position:relative;overflow:hidden;color:#fff;background:var(--c)}
 .ihead .blur{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(26px) brightness(.6);transform:scale(1.1)}
 .ihead .pic{position:absolute;right:0;top:0;bottom:0;width:min(64%,920px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%)}
-.ihead .pic i{position:absolute;inset:0 0 -22% 0;background:var(--img) center top/cover}
+.ihead .pic i{position:absolute;inset:0;background:var(--img) center/cover}
 .ihead .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b0f1cf0 0%,#0b0f1cc0 38%,#0b0f1c10 68%)}
 .ihead .txt{position:relative;z-index:1;min-height:540px;padding:24px 0 36px;max-width:min(560px,52%);display:flex;flex-direction:column;justify-content:center}
 .ihead h1{font-size:clamp(26px,3.4vw,40px)}
@@ -483,7 +483,7 @@ function drawRes(){const l=L(),has=done()>=6;
 function drawWorld(){const l=L();$('wcards').innerHTML=l.w.map(w=>`<div class="card"><div class="flag">${esc(w[0])}</div><h3>${esc(w[1])}</h3><p>${esc(w[2])}</p><div class="here"><b>${l.here}</b> ${esc(w[3])}</div></div>`).join('')}
 
 function drawInst(id,anim){const l=L(),p=SP.find(s=>s.id===id),d=D(p),has=done()>=6;
- $('instView').innerHTML=`<div class="ihead${anim?' in':''}" style="--c:${p.col};--img:url(in-${p.id}.png)">
+ $('instView').innerHTML=`<div class="ihead${anim?' in':''}" style="--c:${p.col};--img:url(in-${p.id}.jpg)">
   <div class="blur"></div><div class="pic" role="img" aria-label="${esc(d.b)}"><i></i></div><div class="shade"></div>
   <div class="w"><div class="txt">
    <a class="back" href="#home">${esc(l.back)}</a>
@@ -523,7 +523,7 @@ function route(){const h=location.hash.slice(1),sp=SP.find(s=>s.id===h);
 /* "walk into the building": zoom the map toward the pin, then the interior fades in */
 const still=matchMedia('(prefers-reduced-motion: reduce)');let going=false,routeWasInst=false;
 function go(p,fromMap){if(going)return;going=true;const door=$('door');
- door.style.setProperty('--c',p.col);door.style.setProperty('--img',`url(in-${p.id}.png)`);
+ door.style.setProperty('--c',p.col);door.style.setProperty('--img',`url(in-${p.id}.jpg)`);
  if(fromMap&&window.KJWorld)KJWorld.enter(p.id);
  setTimeout(()=>door.classList.add('on'),fromMap?380:0);
  setTimeout(()=>{going=false;location.hash=p.id},fromMap?900:520)}
@@ -533,7 +533,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 $('jdots').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b&&window.KJWorld)KJWorld.goStation(+b.dataset.s)});
 $('jps').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&window.KJWorld)KJWorld.goStation(+b.dataset.go)});
 /* preload interiors so the door shows a picture at once */
-SP.forEach(p=>{const im=new Image();im.src=`in-${p.id}.png`});
+SP.forEach(p=>{const im=new Image();im.src=`in-${p.id}.jpg`});
 function all(){drawStatic();drawMap();drawTiles();drawQ();drawRadar();drawRes();drawWorld();const h=location.hash.slice(1);if(SP.some(s=>s.id===h))drawInst(h,false)}
 
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ans[Math.min(S.q,Q.length-1)]=+b.dataset.k;if(S.q<Q.length-1)S.q++;save();drawQ();drawRadar();drawRes();if(done()===Q.length)$('result').scrollIntoView()});
@@ -573,6 +573,7 @@ all();
 try{const ok=window.KJWorld&&KJWorld.start({root:$('home'),stage:$('stage'),canvas:$('gl'),mk:$('mks'),jin:$('jin'),panels:$('jps'),dots:$('jdots'),onStation:k=>window.RB?.station(k)});if(!ok)$('home').classList.add('flat')}
 catch(e){console.error(e);$('home').classList.add('flat')}
 route();
+const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');setHH();addEventListener('resize',setHH);
 try{window.RB?.init({heads:'#homeView section:not(.journey) h2[data-i]',onResult:()=>{RB.countUp([...document.querySelectorAll('#types .pct,#rank strong')]);RB.bars('#rank .rb i')}})}catch(e){console.error(e)}
 const to=setTimeout(()=>{if(AI===undefined){AI=null;setStatus()}},12000);
 (async()=>{try{const s=await window.claude?.use?.('sample');clearTimeout(to);AI=s||null}catch(e){AI=null}setStatus()})();

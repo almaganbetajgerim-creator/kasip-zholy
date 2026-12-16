@@ -31,12 +31,14 @@
   let MOBILE = false;
   function dirOf(id) { const [x, z] = POS[id]; const l = Math.hypot(x, z) || 1; return [-x / l, -z / l]; }
   function ext(id) {
-    const [x, z] = POS[id], [dx, dz] = dirOf(id), sx = -dz, sz = dx, far = MOBILE ? 13 : 13, side = MOBILE ? 3 : 7; // high vantage above the rooftops, between the building and the plaza
+    // 3/4 elevated view from the plaza side, far enough to see the whole building
+    const [x, z] = POS[id], [dx, dz] = dirOf(id), sx = -dz, sz = dx;
+    const far = MOBILE ? 19 : 19, side = MOBILE ? 1 : 2;
     const px = x + dx * far + sx * side, pz = z + dz * far + sz * side;
-    // desktop: aim a little to the left of the building so it sits to the right of the text card
     let fx = x - px, fz = z - pz; const fl = Math.hypot(fx, fz); fx /= fl; fz /= fl;
-    const k = MOBILE ? 0 : 5.5, rx = -fz, rz = fx;
-    return { px, py: MOBILE ? 26 : 20, pz, tx: x - rx * k, ty: MOBILE ? 0 : 2.4, tz: z - rz * k };
+    // desktop: shift the aim left so the building sits right of the text card; mobile: aim low so it sits above the sheet
+    const k = MOBILE ? 0 : 7, rx = -fz, rz = fx;
+    return { px, py: MOBILE ? 27 : 21, pz, tx: x - rx * k, ty: MOBILE ? -3 : 1, tz: z - rz * k };
   }
   function inside(id) {
     const [x, z] = POS[id], [dx, dz] = dirOf(id);
@@ -514,17 +516,17 @@
 
     /* ---------- scroll-driven camera ---------- */
     const st = Object.assign({ inter: 0 }, P0());
-    const total = 0.6 + ORDER.length * 2.95 + 1.9;
-    root.style.height = Math.round(total * (MOBILE ? 52 : 46) + 100) + 'vh';
+    const total = 0.6 + ORDER.length * 4.4 + 1.9;
+    root.style.height = Math.round(total * (MOBILE ? 44 : 40) + 100) + 'vh';
     tl = API.tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onUpdate: () => onScroll(), scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: still ? true : 1.1, onUpdate: onScroll } });
     tl.addLabel('s0', 0).to({}, { duration: 0.6 });
     ORDER.forEach((id, i) => {
       tl.to(st, Object.assign({ duration: 1.3 }, ext(id)));
       if (i) tl.to(st, { inter: 0, duration: 0.3, ease: 'none' }, '<');
-      tl.addLabel('s' + (i + 1)).to({}, { duration: 0.35 });
+      tl.addLabel('s' + (i + 1)).to({}, { duration: 0.9 });
       tl.to(st, Object.assign({ duration: 0.9, ease: 'power1.in' }, inside(id)));
       tl.to(st, { inter: 1, duration: 0.42, ease: 'none' }, '<0.48');
-      tl.to({}, { duration: 0.7 });
+      tl.to({}, { duration: 1.3 });
     });
     tl.to(st, Object.assign({ duration: 1.3 }, P7()));
     tl.to(st, { inter: 0, duration: 0.3, ease: 'none' }, '<');
@@ -545,7 +547,7 @@
       }
     }
     let curImg = '';
-    function setInterior(id) { const u = `url(in-${id}.png)`; if (u !== curImg) { curImg = u; o.jin.style.setProperty('--img', u); } }
+    function setInterior(id) { const u = `url(in-${id}.jpg)`; if (u !== curImg) { curImg = u; o.jin.style.setProperty('--img', u); } }
     API._enterPose = id => { setInterior(id); override = Object.assign({}, st); gsap.to(override, Object.assign({ duration: 0.9, ease: 'power2.in', inter: 1 }, inside(id))); };
 
     /* ---------- render loop ---------- */
@@ -568,7 +570,7 @@
       for (const f of anim) f(t);
       const s = override || st;
       cam.position.set(s.px, s.py, s.pz); cam.lookAt(s.tx, s.ty, s.tz);
-      o.jin.style.opacity = s.inter.toFixed(3);
+      o.jin.style.opacity = Math.min(1, s.inter * 1.4).toFixed(3); o.jin.style.setProperty('--k', s.inter.toFixed(3));
       R.render(scene, cam);
       // markers
       const hide = s.inter > 0.15;
