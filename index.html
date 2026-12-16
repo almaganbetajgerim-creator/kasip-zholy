@@ -225,6 +225,42 @@ footer{background:var(--blue);color:#fff;padding:28px 0;font-size:14px}
 @media (prefers-reduced-motion:reduce){.jhint{animation:none;-webkit-text-fill-color:currentColor}}
 @media (max-width:900px),(max-height:720px){.jp:not(.hero):not(.fin) p:not(.ql){display:none}.jp:not(.hero):not(.fin){padding:18px 22px 20px}.jp:not(.hero):not(.fin) h2{font-size:clamp(24px,5vw,34px);margin:4px 0 8px}}
 .jp:not(.hero):not(.fin) h2{font-size:clamp(26px,3vw,40px);overflow-wrap:normal;word-break:normal}
+/* reference layout (desktop): big dark-teal title over the sky at top-left, scene on the right */
+.hsb{position:absolute;inset:0;pointer-events:none}
+.mk.hs{margin:-18px 0 0 -18px;font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.mk.hs .pl{width:36px;height:36px;font-size:22px;background:#1fa595}
+.mk.hs .lb{opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .25s;max-width:260px;white-space:normal;font-size:13px;line-height:1.3;border-radius:14px}
+.mk.hs:hover .lb,.mk.hs:focus-visible .lb,.mk.hs.open .lb{opacity:1;transform:none}
+.mk.hs.open .pl{background:#0f4a46}
+.frad{display:none}
+@media (min-width:761px){
+ .jp.st{top:clamp(84px,12.5vh,140px);bottom:auto;left:clamp(70px,7vw,120px);background:none;box-shadow:none;padding:0;width:min(680px,calc(100% - 32px));transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1),background .4s,padding .4s,box-shadow .4s}
+ .journey .jp.st h2{font-size:clamp(36px,4.4vw,68px);color:#0f4a46;line-height:.98;letter-spacing:-.02em;margin:6px 0 12px}
+ .jp.st .ql{font-size:clamp(16px,1.35vw,20px);color:#1d3a37}
+ .jp.st .kick{display:inline-block;background:#fffdf8d0;border-radius:999px;padding:4px 12px}
+ .stage:not([data-station="0"]):not([data-station="7"]) .veil{opacity:1;background:radial-gradient(ellipse 58% 62% at 0% 0%,#f6f1e7f0 0%,#f6f1e7b0 45%,#f6f1e700 78%)}
+ .stage.inside .jp.st{background:#f6f1e7f2;padding:22px 28px 24px;box-shadow:0 18px 50px #0004;border-radius:28px}
+ .journey .stage.inside .jp.st h2{font-size:clamp(30px,3.4vw,48px)}
+ .jin .pic{top:auto;bottom:clamp(20px,5vh,56px);width:min(60vw,1040px,calc((100vh - var(--pt,320px) - 56px)*2.4))}
+ .jp.fin{color:#0f4a46;left:clamp(70px,7vw,120px);top:clamp(84px,12vh,140px);width:min(620px,calc(100% - 32px));background:#f7eff3c4;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:24px 30px 26px;border-radius:28px;box-shadow:0 18px 50px #2a1a3a33}
+ .jp.fin h2{color:#0f4a46;font-size:clamp(42px,5.4vw,82px);line-height:.98;letter-spacing:-.02em}
+ .jp.fin p{color:#24413e;font-size:18px;max-width:40ch}
+ .jp.fin .btn.ghost{border:1px solid #0f4a4666;color:#0f4a46}
+ .jp.fin .btn:not(.ghost){display:none}
+ .stage[data-station="7"] .veil{background:radial-gradient(ellipse 60% 60% at 0% 0%,#f3e6f0d8 0%,#f3e6f080 45%,#f3e6f000 78%)}
+ .stage[data-station="7"] .jdots::before{background:#14211f55}
+ .frad{display:block;position:absolute;right:clamp(24px,6vw,110px);top:50%;width:clamp(240px,25vw,380px);aspect-ratio:1;transform:translateY(-50%) scale(.9);opacity:0;transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1);pointer-events:none;filter:drop-shadow(0 0 18px #46f3df88)}
+ .frad.on{opacity:1;transform:translateY(-50%) scale(1)}
+ .frad svg{width:100%;height:100%;overflow:visible}
+ .frad .sw{transform-origin:200px 200px;animation:sweep 6s linear infinite}
+ .fstart{position:absolute;right:clamp(24px,5vw,90px);bottom:clamp(24px,7vh,72px);opacity:0;transition:opacity .5s;pointer-events:none}
+ .stage[data-station="7"] .fstart{opacity:1;pointer-events:auto}
+ .fstart .btn{min-height:58px;padding:0 30px;font-size:18px;background:#0f5c57;box-shadow:0 10px 30px #0f5c5755}
+}
+.fstart{display:none}
+@media (min-width:761px){.fstart{display:block}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.frad .sw{animation:none}}
 </style>
 </head>
 <body>
@@ -454,8 +490,10 @@ function topTypes(){const sc=scores();return TYPES.map(t=>[t,sc[t]]).sort((a,b)=
 /* 3D journey overlay: station panels, progress dots and building markers (positions come from world.js) */
 function drawMap(){const l=L(),cur=+$('stage').dataset.station||0;
  $('jps').innerHTML=[`<div class="jp hero" data-s="0"><h1>${esc(l.heroT)}</h1><p>${esc(l.heroL)}</p><div class="row"><button class="btn" data-go="1">${esc(l.startJ)} →</button></div></div>`,
-  ...SP.map((p,i)=>`<div class="jp" data-s="${i+1}" style="--pc:${p.col}"><div class="kick">${esc(l.stationL(i+1))} · ${esc(l.base(p.base))}</div><h2>${esc(D(p).b)}</h2><p class="ql">${esc(D(p).q)}</p><p>${esc(D(p).d)}</p><div class="row"><a class="btn tryb" href="#${p.id}">${esc(l.tryB)} →</a></div></div>`),
-  `<div class="jp fin" data-s="7"><h2>${esc(l.finT)}</h2><p>${esc(l.finL)}</p><div class="row"><a class="btn" href="#test">${esc(l.finB)} →</a><a class="btn ghost" href="#ai">${esc(l.mapAi)}</a></div></div>`].join('');
+  ...SP.map((p,i)=>`<div class="jp st" data-s="${i+1}" style="--pc:${p.col}"><div class="kick">${esc(l.stationL(i+1))} · ${esc(l.base(p.base))}</div><h2>${esc(D(p).b)}</h2><p class="ql">${esc(D(p).q)}</p><p>${esc(D(p).d)}</p><div class="row"><a class="btn tryb" href="#${p.id}">${esc(l.tryB)} →</a></div></div>`),
+  `<div class="jp fin" data-s="7"><h2>${esc(l.finT)}</h2><p>${esc(l.finL)}</p><div class="row"><a class="btn" href="#test">${esc(l.finB)} →</a><a class="btn ghost" href="#ai">${esc(l.mapAi)}</a></div></div>`,
+  `<div class="frad" data-s="7" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><radialGradient id="rg"><stop offset="0" stop-color="#46f3df" stop-opacity=".35"/><stop offset="1" stop-color="#46f3df" stop-opacity="0"/></radialGradient><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#46f3df" stop-opacity="0"/><stop offset="1" stop-color="#46f3df" stop-opacity=".55"/></linearGradient></defs><circle cx="200" cy="200" r="190" fill="url(#rg)"/>${[60,110,160].map(r=>`<polygon points="${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3-Math.PI/2;return (200+Math.cos(a)*r).toFixed(1)+','+(200+Math.sin(a)*r).toFixed(1)}).join(' ')}" fill="none" stroke="#46f3df" stroke-opacity=".7" stroke-width="2"/>`).join('')}${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3-Math.PI/2;return `<line x1="200" y1="200" x2="${(200+Math.cos(a)*160).toFixed(1)}" y2="${(200+Math.sin(a)*160).toFixed(1)}" stroke="#46f3df" stroke-opacity=".5"/><g transform="translate(${(200+Math.cos(a)*186).toFixed(1)},${(200+Math.sin(a)*186).toFixed(1)})"><circle r="17" fill="#0f4a46" stroke="#46f3df" stroke-width="2"/><text text-anchor="middle" dy="5" fill="#e8fffb" font-size="15" font-weight="700">${'RIASEC'[i]}</text></g>`}).join('')}<polygon points="${[.8,.55,.7,.45,.9,.6].map((v,i)=>{const a=i*Math.PI/3-Math.PI/2;return (200+Math.cos(a)*160*v).toFixed(1)+','+(200+Math.sin(a)*160*v).toFixed(1)}).join(' ')}" fill="#46f3df" fill-opacity=".28" stroke="#9ffcf0" stroke-width="2.5"/><path class="sw" d="M200 200 L200 40 A160 160 0 0 1 338.6 120 Z" fill="url(#swg)"/></svg></div>`,
+  `<div class="fstart" data-s="7"><a class="btn" href="#test">${esc(l.finB)} →</a></div>`].join('');
  $('jdots').innerHTML=[0,1,2,3,4,5,6,7].map(k=>`<button data-s="${k}" aria-label="${esc(k===0?l.heroT:k===7?l.finB:D(SP[k-1]).b)}" aria-current="${k===cur?'step':'false'}"><span></span></button>`).join('');
  $('mks').innerHTML=SP.map(p=>`<a class="mk" data-id="${p.id}" href="#${p.id}" style="--c:${p.col};opacity:0"><span class="pl" aria-hidden="true">+</span><span class="lb">${esc(D(p).b)}</span></a>`).join('')+
   `<a class="mk" data-id="college" href="#test" style="--c:#1fa595;opacity:0"><span class="pl" aria-hidden="true">+</span><span class="lb">${esc(l.mapCol)}</span></a>`;
@@ -575,7 +613,7 @@ all();
 try{const ok=window.KJWorld&&KJWorld.start({root:$('home'),stage:$('stage'),canvas:$('gl'),mk:$('mks'),jin:$('jin'),panels:$('jps'),dots:$('jdots'),onStation:k=>window.RB?.station(k)});if(!ok)$('home').classList.add('flat')}
 catch(e){console.error(e);$('home').classList.add('flat')}
 route();
-window.setHH=()=>{const r=document.documentElement.style,j=document.querySelector('.jp:not(.hero):not(.fin)');r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');if(j)r.setProperty('--ph',Math.max(...[...document.querySelectorAll('.jp:not(.hero):not(.fin)')].map(e=>e.offsetHeight+parseFloat(getComputedStyle(e).bottom)))+'px')};setHH();addEventListener('resize',setHH);
+window.setHH=()=>{const r=document.documentElement.style,j=document.querySelector('.jp.st');r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');if(j){const ps=[...document.querySelectorAll('.jp.st')];r.setProperty('--pt',Math.max(...ps.map(e=>e.offsetTop+e.offsetHeight))+40+'px')}if(j)r.setProperty('--ph',Math.max(...[...document.querySelectorAll('.jp:not(.hero):not(.fin)')].map(e=>e.offsetHeight+parseFloat(getComputedStyle(e).bottom)))+'px')};setHH();addEventListener('resize',setHH);
 try{window.RB?.init({heads:'#homeView section:not(.journey) h2[data-i]',onResult:()=>{RB.countUp([...document.querySelectorAll('#types .pct,#rank strong')]);RB.bars('#rank .rb i')}})}catch(e){console.error(e)}
 const to=setTimeout(()=>{if(AI===undefined){AI=null;setStatus()}},12000);
 (async()=>{try{const s=await window.claude?.use?.('sample');clearTimeout(to);AI=s||null}catch(e){AI=null}setStatus()})();
