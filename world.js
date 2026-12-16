@@ -30,22 +30,20 @@
   /* ---------- camera poses ---------- */
   let MOBILE = false;
   function dirOf(id) { const [x, z] = POS[id]; const l = Math.hypot(x, z) || 1; return [-x / l, -z / l]; }
+  const BS = {}; // building bounding spheres, filled after the scene is built
   function ext(id) {
-    // 3/4 elevated view from the plaza side, far enough to see the whole building
-    const [x, z] = POS[id], [dx, dz] = dirOf(id), sx = -dz, sz = dx;
-    const far = MOBILE ? 19 : 19, side = MOBILE ? 1 : 2;
-    const px = x + dx * far + sx * side, pz = z + dz * far + sz * side;
-    let fx = x - px, fz = z - pz; const fl = Math.hypot(fx, fz); fx /= fl; fz /= fl;
-    // desktop: shift the aim left so the building sits right of the text card; mobile: aim low so it sits above the sheet
-    const k = MOBILE ? 0 : 7, rx = -fz, rz = fx;
-    return { px, py: MOBILE ? 27 : 21, pz, tx: x - rx * k, ty: MOBILE ? -3 : 1, tz: z - rz * k };
+    // elevated 3/4 view from the plaza side, aimed at the building's centre.
+    // The real distance is fitted every frame to the free part of the screen (see fit()).
+    const b = BS[id], [dx, dz] = dirOf(id), sx = -dz, sz = dx;
+    const x = b ? b.x : POS[id][0], y = b ? b.y : 2.5, z = b ? b.z : POS[id][1];
+    return { px: x + dx * 15 + sx * 3, py: y + 11, pz: z + dz * 15 + sz * 3, tx: x, ty: y, tz: z, foc: 1 };
   }
   function inside(id) {
     const [x, z] = POS[id], [dx, dz] = dirOf(id);
-    return { px: x + dx * 4.4, py: 2.1, pz: z + dz * 4.4, tx: x - dx * 1, ty: 1.9, tz: z - dz * 1 };
+    return { px: x + dx * 4.4, py: 2.1, pz: z + dz * 4.4, tx: x - dx * 1, ty: 1.9, tz: z - dz * 1, foc: 0 };
   }
-  const P0 = () => MOBILE ? { px: 0, py: 58, pz: 84, tx: 0, ty: -2, tz: 2 } : { px: 4, py: 42, pz: 62, tx: -10, ty: -3, tz: 3 };
-  const P7 = () => MOBILE ? { px: 0, py: 8, pz: 25, tx: 0, ty: 4.6, tz: 0 } : { px: 0, py: 7, pz: 21, tx: 0, ty: 4.6, tz: 0 };
+  const P0 = () => MOBILE ? { px: 0, py: 58, pz: 84, tx: 0, ty: -2, tz: 2, foc: 0 } : { px: 4, py: 42, pz: 62, tx: -10, ty: -3, tz: 3, foc: 0 };
+  const P7 = () => MOBILE ? { px: 0, py: 8, pz: 25, tx: 0, ty: 4.6, tz: 0, foc: 0 } : { px: 0, py: 7, pz: 21, tx: 0, ty: 4.6, tz: 0, foc: 0 };
 
   function start(o) {
     const root = o.root;
@@ -113,8 +111,9 @@
     function group(id) {
       const g = new THREE.Group(); const [x, z] = POS[id];
       g.position.set(x, 0, z); g.rotation.y = id === 'college' ? 0 : Math.atan2(-x, -z);
-      scene.add(g); return g;
+      scene.add(g); GR[id] = g; return g;
     }
+    const GR = {};
     const glass = M(0x2c5560, 0.18, 0.45, 0x0a1d22);
     const warm = M(0xffd59a, 0.5, 0, 0xffa24a, 0.55);
     const white = M(0xf4efe4, 0.7);
@@ -514,8 +513,13 @@
       anim.push(t => ppl.forEach(([p, a0, r, v]) => { const a = a0 + t * v; p.position.set(Math.cos(a) * r, Math.abs(Math.sin(t * 6 + a0)) * 0.06, 9 + Math.sin(a) * r); }));
     }
 
+    /* ---------- building bounds: main block only (hand-tuned radius) ---------- */
+    const RAD = { agro: 6, it: 6, road: 6.5, cook: 5.5, gas: 6, rail: 6.5 };
+    ORDER.forEach(id => { BS[id] = { x: POS[id][0], y: 3, z: POS[id][1], r: RAD[id] }; });
+    API.bounds = BS;
+
     /* ---------- scroll-driven camera ---------- */
-    const st = Object.assign({ inter: 0 }, P0());
+    const st = Object.assign({ inter: 0, foc: 0 }, P0());
     const total = 0.6 + ORDER.length * 4.4 + 1.9;
     root.style.height = Math.round(total * (MOBILE ? 44 : 40) + 100) + 'vh';
     tl = API.tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onUpdate: () => onScroll(), scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: still ? true : 1.1, onUpdate: onScroll } });
@@ -555,9 +559,34 @@
     for (const id in POS) mkPos[id] = new THREE.Vector3(POS[id][0], MK_H[id], POS[id][1]);
     let visible = true, w = 0, h = 0, last = performance.now(), acc = 0, fr = 0;
     new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(root);
+    /* free screen area not covered by the header and the station card */
+    let free = null;
+    function measure() {
+      const hd = document.querySelector('header'), hh = hd ? hd.offsetHeight : 64;
+      const pn = o.panels.querySelector('.jp[data-s="1"]'); if (!pn || !w) { free = null; return; }
+      const pl = pn.offsetLeft, pt = pn.offsetTop, pw = pn.offsetWidth;
+      if (pw < w * 0.62 && pl + pw < w - 260) free = { x: pl + pw + 24, y: hh + 16, w: w - (pl + pw + 24) - 32, h: h - hh - 40 };
+      else free = { x: 14, y: hh + 14, w: w - 28 - 34, h: Math.max(120, pt - hh - 28) };
+    }
+    API.free = () => free;
+    const tgt = new THREE.Vector3();
+    function fit(s) {
+      const f = s.foc || 0;
+      tgt.set(s.tx, s.ty, s.tz);
+      cam.position.set(s.px, s.py, s.pz);
+      if (f > 0.001 && free && station >= 1 && station <= 6) {
+        const b = BS[ORDER[station - 1]], r = b ? b.r : 7, half = Math.tan(cam.fov * Math.PI / 360);
+        const tv = half * free.h / h, th = half * cam.aspect * free.w / w;
+        const want = r * 1.25 / Math.min(tv, th), d = cam.position.distanceTo(tgt);
+        cam.position.sub(tgt).multiplyScalar(1 + (want / d - 1) * f).add(tgt);
+        const cx = free.x + free.w / 2, cy = free.y + free.h / 2;
+        cam.setViewOffset(w, h, (w / 2 - cx) * f, (h / 2 - cy) * f, w, h);
+      } else if (cam.view && cam.view.enabled) cam.clearViewOffset();
+      cam.lookAt(tgt);
+    }
     function resize() {
       w = o.stage.clientWidth; h = o.stage.clientHeight; if (!w || !h) return;
-      R.setSize(w, h, false); cam.aspect = w / h; cam.fov = (w / h < 0.8 ? 52 : MOBILE ? 48 : 40); cam.updateProjectionMatrix();
+      R.setSize(w, h, false); cam.aspect = w / h; cam.fov = (w / h < 0.8 ? 52 : MOBILE ? 48 : 40); cam.updateProjectionMatrix(); measure();
     }
     addEventListener('resize', resize); resize();
     const t0 = performance.now();
@@ -569,7 +598,7 @@
       API.stats.frames++;
       for (const f of anim) f(t);
       const s = override || st;
-      cam.position.set(s.px, s.py, s.pz); cam.lookAt(s.tx, s.ty, s.tz);
+      fit(s);
       o.jin.style.opacity = Math.min(1, s.inter * 1.4).toFixed(3); o.jin.style.setProperty('--k', s.inter.toFixed(3));
       R.render(scene, cam);
       // markers
