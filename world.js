@@ -516,7 +516,7 @@
     const st = Object.assign({ inter: 0 }, P0());
     const total = 0.6 + ORDER.length * 2.95 + 1.9;
     root.style.height = Math.round(total * (MOBILE ? 52 : 46) + 100) + 'vh';
-    tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: still ? true : 1.1, onUpdate: onScroll } });
+    tl = API.tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onUpdate: () => onScroll(), scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: still ? true : 1.1, onUpdate: onScroll } });
     tl.addLabel('s0', 0).to({}, { duration: 0.6 });
     ORDER.forEach((id, i) => {
       tl.to(st, Object.assign({ duration: 1.3 }, ext(id)));

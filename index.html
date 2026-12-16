@@ -215,6 +215,14 @@ section{padding:56px 0}
 .here{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
 .here b{color:var(--blue2)}
 footer{background:var(--blue);color:#fff;padding:28px 0;font-size:14px}
+
+/* React Bits ports: SpotlightCard, ShinyText */
+@media (pointer:fine){.card,.jp{background-image:radial-gradient(320px circle at var(--mx,-400px) var(--my,-400px),#1fa5951f,transparent 70%)}
+ .tile{background-image:radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),#ffffff38,transparent 70%)}
+ .tile:hover{transform:translateY(-3px)}}
+.jhint{background:linear-gradient(110deg,currentColor 40%,#1fa595 50%,currentColor 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3.2s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+@media (prefers-reduced-motion:reduce){.jhint{animation:none;-webkit-text-fill-color:currentColor}}
 </style>
 </head>
 <body>
@@ -306,8 +314,10 @@ footer{background:var(--blue);color:#fff;padding:28px 0;font-size:14px}
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="world.js"></script>
+<script src="rb.js"></script>
 <script>
 {
 const TYPES=['R','I','A','S','E','C'];
@@ -529,7 +539,7 @@ function all(){drawStatic();drawMap();drawTiles();drawQ();drawRadar();drawRes();
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ans[Math.min(S.q,Q.length-1)]=+b.dataset.k;if(S.q<Q.length-1)S.q++;save();drawQ();drawRadar();drawRes();if(done()===Q.length)$('result').scrollIntoView()});
 $('prev').onclick=()=>{if(S.q>0)S.q--;save();drawQ()};
 $('reset').onclick=()=>{S.ans={};S.q=0;save();drawQ();drawRadar();drawRes()};
-$('lkz').onclick=()=>{S.lang='kz';save();all()};$('lru').onclick=()=>{S.lang='ru';save();all()};
+$('lkz').onclick=()=>{S.lang='kz';save();all();window.RB?.relang()};$('lru').onclick=()=>{S.lang='ru';save();all();window.RB?.relang()};
 $('copy').onclick=async()=>{const l=L(),t=l.resT+topTypes().slice(0,3).map(t=>TN[S.lang][t[0]]).join(', ')+'\n'+ranked().map(r=>D(r.p).q+' — '+r.v+'%').join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent=l.copied}catch(e){}};
 $('askAi').onclick=()=>{$('ai').scrollIntoView();ask(L().sug[0])};
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
@@ -560,9 +570,10 @@ async function ask(q){if(busy)return;const l=L();add('u',q);chat.push({role:'use
  busy=false;$('send').disabled=false}
 
 all();
-try{const ok=window.KJWorld&&KJWorld.start({root:$('home'),stage:$('stage'),canvas:$('gl'),mk:$('mks'),jin:$('jin'),panels:$('jps'),dots:$('jdots')});if(!ok)$('home').classList.add('flat')}
+try{const ok=window.KJWorld&&KJWorld.start({root:$('home'),stage:$('stage'),canvas:$('gl'),mk:$('mks'),jin:$('jin'),panels:$('jps'),dots:$('jdots'),onStation:k=>window.RB?.station(k)});if(!ok)$('home').classList.add('flat')}
 catch(e){console.error(e);$('home').classList.add('flat')}
 route();
+try{window.RB?.init({heads:'#homeView section:not(.journey) h2[data-i]',onResult:()=>{RB.countUp([...document.querySelectorAll('#types .pct,#rank strong')]);RB.bars('#rank .rb i')}})}catch(e){console.error(e)}
 const to=setTimeout(()=>{if(AI===undefined){AI=null;setStatus()}},12000);
 (async()=>{try{const s=await window.claude?.use?.('sample');clearTimeout(to);AI=s||null}catch(e){AI=null}setStatus()})();
 }
