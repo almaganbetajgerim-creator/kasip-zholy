@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кәсіп жолы AI</title>
+<meta name="claude:search" content="Bilingual Kazakh and Russian career guidance platform shaped as an illustrated college village map. Each specialty is a building students click to enter its own page with skills, a day in the profession and a try-it task. Includes a RIASEC interest test with a live hexagon profile, specialty matching and an AI career advisor, based on practices from the USA, Germany, Finland and Singapore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1c,#e8ecf8);--mute:light-dark(#4a5368,#9aa4bd);--zone:light-dark(#eef2ff,#131a2e);--line:light-dark(#d5dcf0,#25304d);--blue:#1240e0;--blue2:light-dark(#1240e0,#6f8cff);--acc:#ff6a2b;--card:light-dark(#ffffff,#0f1526)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px}
+p{margin:0 0 .8em}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
+header .w{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px;margin-right:auto;color:#fff;text-decoration:none}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px;border-radius:8px;font-weight:500;font-size:15px;white-space:nowrap}
+nav a:hover{background:#ffffff22}
+.lang{display:flex;border:1px solid #ffffff66;border-radius:10px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;padding:0 14px;min-height:40px;font-weight:600}
+.lang button[aria-pressed=true]{background:#fff;color:var(--blue)}
+@media(max-width:900px){nav{order:3;width:100%;overflow-x:auto;padding-bottom:6px}}
+section{padding:56px 0}
+.zone{background:var(--zone)}
+.lead{font-size:18px;color:var(--mute);max-width:64ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.small{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
+.btn.ghost{background:none;color:var(--blue2);border:2px solid var(--line)}
+.btn.acc{background:var(--acc);color:#111}
+.btn:disabled{opacity:.4;cursor:default}
+.hide{display:none!important}
+
+/* village map */
+.village{background:#7fb24a;padding:0}
+.vtop{background:var(--blue);color:#fff;padding:22px 0 18px}
+.vtop h1{margin:0 0 6px}.vtop p{margin:0;color:#dfe6ff;max-width:70ch}
+.mapwrap{overflow-x:auto;scrollbar-width:thin}
+.map{position:relative;width:100%;min-width:860px;aspect-ratio:2/1;background:#9cc46a url(map.webp) center/cover no-repeat}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:#111}
+.pin .dot{width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 2px 8px #0006;position:relative}
+.pin .dot::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--c);opacity:.7;animation:pulse 1.8s infinite}
+@keyframes pulse{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pin .dot::after{animation:none}}
+.pin .lbl{background:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;line-height:1.2;box-shadow:0 3px 12px #0005;border-bottom:4px solid var(--c);white-space:nowrap;transition:transform .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl{transform:translateY(-3px) scale(1.06)}
+.pin.main .lbl{background:var(--blue);color:#fff;border-color:var(--acc)}
+.hint{background:#0b0f1ccc;color:#fff;font-size:14px;padding:8px 14px;position:absolute;left:12px;bottom:12px;border-radius:10px}
+
+/* specialty tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:flex;gap:14px;align-items:flex-start;background:var(--c);color:#fff;border-radius:16px;padding:18px;text-decoration:none;min-height:150px;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .ic{flex:none;width:58px;height:58px;background:#fff;border-radius:12px;display:grid;place-items:center}
+.tile .ic svg{width:38px;height:38px}
+.tile h3{font-size:17px;margin:0 0 6px}
+.tile p{margin:0;font-size:14px;opacity:.95}
+.tile .base{display:inline-block;margin-top:8px;background:#ffffff33;border-radius:8px;padding:2px 10px;font-weight:700;font-size:13px}
+
+/* test */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--blue2);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);gap:10px}
+.qtag{font-weight:600;color:var(--blue2)}
+.qtext{font-size:22px;font-weight:600;line-height:1.3;min-height:3.2em;margin:8px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opts button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;padding:8px}
+.opts button:hover{border-color:var(--blue2)}
+.opts button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.nav2{display:flex;justify-content:space-between;margin-top:16px;gap:10px;flex-wrap:wrap}
+.radar{width:100%;max-width:440px;margin:0 auto;display:block}
+.radar text{font:600 13px Inter,sans-serif;fill:var(--ink)}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:14px;margin-top:8px}
+.legend b{color:var(--blue2)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.types{grid-template-columns:minmax(0,1fr)}}
+.type{border-left:4px solid var(--blue2);padding:4px 0 4px 14px}
+.type .pct{font-size:34px;font-weight:800;color:var(--blue2)}
+.rank{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.rank a{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;align-items:center;text-decoration:none;color:var(--ink);padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.rank a:hover{border-color:var(--c)}
+.rank .rb{grid-column:1/-1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.rank .rb i{display:block;height:100%;background:var(--c)}
+.rank strong{font-size:22px;text-align:right;color:var(--c)}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+.path div{padding:14px 16px;background:var(--card);border:1px solid var(--line);margin-left:-1px}
+.path div:first-child{border-radius:12px 0 0 12px;margin-left:0}.path div:last-child{border-radius:0 12px 12px 0}
+.path b{display:block;color:var(--blue2);font-size:14px}
+@media(max-width:700px){.path{grid-template-columns:minmax(0,1fr)}.path div{margin:-1px 0 0;border-radius:0!important}.path div:first-child{border-radius:12px 12px 0 0!important}.path div:last-child{border-radius:0 0 12px 12px!important}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+
+/* institution page */
+.ihead{position:relative;overflow:hidden;color:#fff;background:var(--c)}
+.ihead .blur{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(26px) brightness(.6);transform:scale(1.1)}
+.ihead .pic{position:absolute;right:0;top:0;bottom:0;width:min(64%,920px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%)}
+.ihead .pic i{position:absolute;inset:0 0 -22% 0;background:var(--img) center top/cover}
+.ihead .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0b0f1cf0 0%,#0b0f1cc0 38%,#0b0f1c10 68%)}
+.ihead .txt{position:relative;z-index:1;min-height:540px;padding:24px 0 36px;max-width:min(560px,52%);display:flex;flex-direction:column;justify-content:center}
+.ihead h1{font-size:clamp(26px,3.4vw,40px)}
+@media(max-width:820px){.ihead .pic{position:relative;width:100%;aspect-ratio:2.1/1;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}.ihead .shade{background:linear-gradient(#0b0f1c00 0%,#0b0f1cd0 45%)}.ihead .txt{max-width:none;min-height:0;padding-top:0;margin-top:-40px}}
+.ihead.in .pic i{animation:walk 1s cubic-bezier(.2,.7,.2,1)}
+.ihead.in .blur{animation:fade .8s ease-out}
+.ihead.in .txt>*{animation:rise .6s ease-out both}
+.ihead.in .txt>*:nth-child(2){animation-delay:.15s}.ihead.in .txt>*:nth-child(3){animation-delay:.25s}.ihead.in .txt>*:nth-child(4){animation-delay:.35s}.ihead.in .txt>*:nth-child(n+5){animation-delay:.45s}
+@keyframes walk{from{transform:scale(1.45);filter:blur(5px)}to{transform:none;filter:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.map{transition:transform .75s cubic-bezier(.55,0,.85,.35),filter .75s}
+.map.zoom{transform:scale(3.2);filter:brightness(1.15)}
+#door{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;background:var(--c,#1240e0) var(--img) center/cover;transform:scale(1.5);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+#door.on{opacity:1;transform:scale(1)}
+#door.out{opacity:0;transform:scale(1);transition:opacity .45s ease}
+@media (prefers-reduced-motion:reduce){.ihead.in *{animation:none!important}.map{transition:none}#door{display:none}}
+.ihead a.back{color:#fff;font-weight:600;text-decoration:none;display:inline-flex;min-height:44px;align-items:center;align-self:flex-start}
+.ihead .kicker{font-weight:700;opacity:.9}
+.ihead .qual{font-size:20px;font-weight:600;margin:8px 0 14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badges span{background:#ffffff2e;border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}
+.icols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.icols{grid-template-columns:minmax(0,1fr)}}
+.icols ul{margin:0;padding-left:20px}.icols li{margin:4px 0}
+.icols .card h3{color:var(--c)}
+.day{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:12px}
+@media(max-width:700px){.day{grid-template-columns:minmax(0,1fr)}}
+.day div{padding:16px;border-top:6px solid var(--c);background:var(--card);border-left:1px solid var(--line)}
+.day b{display:block;font-size:13px;color:var(--c)}
+.trybox{margin-top:24px;background:var(--zone);border-radius:16px;padding:20px 22px;border-left:6px solid var(--c)}
+.trybox b{color:var(--c)}
+.code{display:inline-flex;gap:4px}.code span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#fff;color:var(--c)}
+.others{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.others a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:22px;color:#fff;background:var(--c);text-decoration:none;font-weight:600;font-size:14px}
+
+/* chat */
+.chat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.chat{grid-template-columns:minmax(0,1fr)}}
+.log{height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--zone);border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask{display:flex;gap:8px;padding:10px;border:1px solid var(--line);border-radius:0 0 16px 16px;background:var(--card)}
+.ask textarea{flex:1;min-height:46px;max-height:140px;resize:vertical;border:0;background:none;color:var(--ink);font:16px/1.4 Inter,sans-serif;padding:10px}
+.sugg{display:flex;flex-direction:column;gap:8px}
+.sugg button{text-align:left;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.status{font-size:13px;color:var(--mute);margin-top:8px}
+.world{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.world{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.world{grid-template-columns:minmax(0,1fr)}}
+.world .card{display:flex;flex-direction:column;gap:6px}
+.flag{font-size:13px;font-weight:700;color:var(--acc)}
+.here{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
+.here b{color:var(--blue2)}
+footer{background:var(--blue);color:#fff;padding:28px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke="#fff" stroke-width="2.5"/><polygon points="16,8 23,12 21,22 11,21 9,12" fill="#ff6a2b"/></svg><span>Кәсіп жолы AI</span></a>
+  <nav class="scroll" aria-label="menu">
+    <a href="#home" data-i="nMap"></a><a href="#test" data-i="nTest"></a><a href="#result" data-i="nRes"></a><a href="#ai" data-i="nAi"></a><a href="#world" data-i="nWorld"></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Тіл / Язык"><button id="lkz" aria-pressed="true">ҚАЗ</button><button id="lru" aria-pressed="false">РУС</button></div>
+</div></header>
+
+<main id="homeView">
+<section class="village" id="home">
+  <div class="vtop"><div class="w"><h1 data-i="vT"></h1><p data-i="vL"></p></div></div>
+  <div class="mapwrap"><div class="map" id="map" role="img"></div></div>
+</section>
+
+<section><div class="w">
+  <h2 data-i="tilesT"></h2>
+  <p class="lead" data-i="tilesL"></p>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<section class="zone" id="test"><div class="w tgrid">
+  <div>
+    <h2 data-i="h1"></h2>
+    <p class="lead" data-i="lead"></p>
+    <div class="card">
+      <div class="qmeta"><span class="qtag" id="qpart"></span><span id="qnum"></span></div>
+      <div class="bar"><i id="qbar" style="width:0"></i></div>
+      <div class="qtext" id="qtext" aria-live="polite"></div>
+      <div class="opts" id="opts"></div>
+      <div class="nav2"><button class="btn ghost" id="prev" data-i="prev"></button><button class="btn ghost" id="reset" data-i="reset"></button><a class="btn" href="#result" id="toRes" data-i="toRes"></a></div>
+    </div>
+  </div>
+  <div>
+    <svg class="radar" id="radar" viewBox="0 0 340 320" role="img" aria-label="RIASEC"></svg>
+    <div class="legend" id="legend"></div>
+    <p class="small" data-i="radarNote"></p>
+  </div>
+</div></section>
+
+<section id="result"><div class="w">
+  <h2 id="resTitle"></h2>
+  <p class="lead" id="resLead"></p>
+  <div class="types" id="types"></div>
+  <h3 style="margin-top:32px" data-i="topSpec"></h3>
+  <div class="rank" id="rank"></div>
+  <h3 style="margin-top:40px" data-i="pathT"></h3>
+  <div class="path" id="path"></div>
+  <div class="tools"><button class="btn acc" id="askAi" data-i="askAi"></button><button class="btn ghost" id="copy" data-i="copy"></button></div>
+</div></section>
+
+<section class="zone" id="ai"><div class="w">
+  <h2 data-i="aiT"></h2>
+  <p class="lead" data-i="aiLead"></p>
+  <div class="chat">
+    <div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="ask" id="askForm"><textarea id="msg" rows="1"></textarea><button class="btn" id="send" data-i="send"></button></form>
+      <div class="status" id="aiStatus"></div>
+    </div>
+    <div><h3 data-i="sugT"></h3><div class="sugg" id="sugg"></div></div>
+  </div>
+</div></section>
+
+<section id="world"><div class="w">
+  <h2 data-i="wT"></h2>
+  <p class="lead" data-i="wLead"></p>
+  <div class="world" id="wcards"></div>
+</div></section>
+</main>
+
+<main id="instView" class="hide"></main>
+<div id="door" aria-hidden="true"></div>
+
+<footer><div class="w">
+  <p data-i="foot1"></p>
+  <p class="small" style="color:#dfe6ff" data-i="foot2"></p>
+</div></footer>
+
+<script>
+{
+const TYPES=['R','I','A','S','E','C'];
+const TN={kz:{R:'Практик',I:'Зерттеуші',A:'Шығармашыл',S:'Әлеуметтік',E:'Кәсіпкер',C:'Ұйымдастырушы'},
+          ru:{R:'Практик',I:'Исследователь',A:'Творец',S:'Социальный',E:'Предприниматель',C:'Организатор'}};
+const TD={kz:{R:'Қолмен, техникамен, нақты нәтижемен жұмыс істегенді ұнатады.',I:'Себебін іздейді, талдайды, ғылымға қызығады.',A:'Ойлап табады, бейнелейді, өз стилін іздейді.',S:'Адамдарға көмектеседі, үйретеді, қолдайды.',E:'Басқарады, сендіреді, жоба бастайды.',C:'Тәртіпті, дәл, құжат пен санды ұнатады.'},
+          ru:{R:'Любит работать руками, с техникой, видеть конкретный результат.',I:'Ищет причины, анализирует, интересуется наукой.',A:'Придумывает, создаёт образы, ищет свой стиль.',S:'Помогает людям, учит, поддерживает.',E:'Руководит, убеждает, запускает проекты.',C:'Любит порядок, точность, документы и цифры.'}};
+const Q=[
+ ['R','Техниканы жөндеу, құрастыру','Чинить и собирать технику'],
+ ['R','Қолмен жұмыс: құрылыс, ағаш, металл','Работать руками: стройка, дерево, металл'],
+ ['R','Далада, таза ауада жұмыс істеу','Работать на улице, на открытом воздухе'],
+ ['I','Тәжірибе жасап, «неге солай?» екенін білу','Проводить опыты и выяснять «почему так?»'],
+ ['I','Есептер мен логикалық жұмбақтар шешу','Решать задачи и логические головоломки'],
+ ['I','Компьютер мен құрылғылардың ішкі жұмысын түсіну','Разбираться, как устроены компьютеры и устройства'],
+ ['A','Сурет салу, дизайн ойлап табу','Рисовать, придумывать дизайн'],
+ ['A','Тағам дайындап, оны әдемі безендіру','Готовить блюда и красиво их оформлять'],
+ ['A','Ерекше, әдемі нәрсе ойлап табу','Придумывать необычное и красивое'],
+ ['S','Басқаларға түсіндіру, үйрету','Объяснять и учить других'],
+ ['S','Адамдарға қызмет көрсету, қамқорлық жасау','Обслуживать людей, заботиться о них'],
+ ['S','Командада бірге жұмыс істеу','Работать вместе в команде'],
+ ['E','Іс-шара немесе жоба ұйымдастыру','Организовывать мероприятие или проект'],
+ ['E','Жауапкершілікті өзіме алу','Брать ответственность на себя'],
+ ['E','Болашақта өз ісімді (ферма, кафе) ашу','В будущем открыть своё дело (ферму, кафе)'],
+ ['C','Нұсқаулық пен сызба бойынша жұмыс','Работать по инструкции и схеме'],
+ ['C','Ақша санау, есеп жүргізу','Считать деньги, вести учёт'],
+ ['C','Қауіпсіздік ережелерін мұқият сақтау','Тщательно соблюдать правила безопасности'],
+ ['R','Құралдармен жұмыс (кілт, бұрағыш, дәнекер)','Работа с инструментами (ключ, отвёртка, паяльник)',1],
+ ['I','Математика мен физика','Математика и физика',1],
+ ['A','Шығармашылық, безендіру','Творчество, оформление',1],
+ ['S','Адамдармен тез тіл табысу','Быстро находить общий язык с людьми',1],
+ ['E','Көшбасшы болу, шешім қабылдау','Быть лидером, принимать решения',1],
+ ['C','Зейінділік пен тиянақтылық','Внимательность и аккуратность',1]];
+
+/* 6 specialties of the college — from the 2026-2027 admission poster. x,y = pin position on the map (%) */
+const ICON={
+ agro:'<path d="M6 30h6l3-10h12l2 6h5v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="31" r="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="31" cy="32" r="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M17 20v-6h7v6" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+ it:'<rect x="5" y="7" width="30" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 33h12M20 27v6" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="17" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+ road:'<rect x="6" y="14" width="16" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M22 18h8l4 6" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="3" y="26" width="14" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="28" cy="29" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+ cook:'<path d="M11 16a5 5 0 0 1 4-8 6 6 0 0 1 10 0 5 5 0 0 1 4 8v4H11z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 24h16v8H12z" fill="none" stroke="currentColor" stroke-width="2.4"/>',
+ gas:'<path d="M20 5c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 2 3 2 5 4 6 1-4 0-8 1-12z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
+ rail:'<rect x="9" y="5" width="22" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 17h22M14 35l3-6M26 35l-3-6" stroke="currentColor" stroke-width="2.4"/><circle cx="15" cy="23" r="1.8" fill="currentColor"/><circle cx="25" cy="23" r="1.8" fill="currentColor"/>'};
+const SP=[
+{id:'agro',col:'#2e9e44',x:17,y:24,cx:17,cy:24,base:9,c:{R:3,I:1,E:1},
+ kz:{b:'Агроферма',n:'Ауыл шаруашылығын механикаландыру',q:'Ауыл шаруашылығы өндірісінің тракторист-машинисі',d:'Тракторлар, комбайндар және ауыл шаруашылығы техникасын басқаруды, оларға қызмет көрсетуді үйренесің.',learn:['Трактор мен комбайнды басқару','Техниканың құрылысы және жөндеу','Егу және өнім жинау технологиясы','Жол қозғалысы ережесі'],work:['Шаруа қожалықтары мен агрофирмалар','Машина-трактор парктері','Техника жөндеу шеберханалары'],day:[['Таңертең','Техниканы тексеру: май, отын, шиналар'],['Күндіз','Егістікте жұмыс: жырту, себу немесе орақ'],['Кешке','Техникаға күтім, жұмыс журналын толтыру']],t:'Ауылыңдағы бір шаруа қожалығы қандай техника қолданатынын сұрап біліп, тізімін жаз.',s:'Физика, технология, биология'},
+ ru:{b:'Агроферма',n:'Механизация сельского хозяйства',q:'Тракторист-машинист сельскохозяйственного производства',d:'Научишься управлять тракторами, комбайнами и сельхозтехникой и обслуживать их.',learn:['Управление трактором и комбайном','Устройство и ремонт техники','Технологии посева и уборки урожая','Правила дорожного движения'],work:['Фермерские хозяйства и агрофирмы','Машинно-тракторные парки','Ремонтные мастерские'],day:[['Утро','Осмотр техники: масло, топливо, шины'],['День','Работа в поле: вспашка, посев или уборка'],['Вечер','Уход за техникой, заполнение журнала']],t:'Узнай, какую технику использует фермерское хозяйство в твоём селе, и составь список.',s:'Физика, технология, биология'}},
+{id:'it',col:'#1e88d9',x:23,y:40,base:9,c:{I:3,C:2,R:1},
+ kz:{b:'IT-орталық',n:'Есептеу техникасы және ақпараттық желілер',q:'Компьютерлік аппараттық қамтамасыз ету операторы',d:'Компьютерлерді құрастыруды, баптауды, желіге қосуды және ақауын табуды үйренесің.',learn:['Компьютерді құрастыру және жаңарту','Операциялық жүйе мен бағдарламаларды орнату','Жергілікті желі құру','Принтер, сканер, кеңсе техникасы'],work:['Мекемелердің IT-бөлімдері','Компьютер жөндеу сервистері','Мектептер, банктер, байланыс компаниялары'],day:[['Таңертең','Қызметкерлерден келген өтінімдерді қарау'],['Күндіз','Компьютер жөндеу, бағдарлама орнату'],['Кешке','Желіні тексеру, деректердің сақтық көшірмесі']],t:'Үйдегі компьютердің немесе телефонның сипаттамасын (процессор, жад, жүйе) тауып жаз.',s:'Информатика, математика, физика'},
+ ru:{b:'IT-центр',n:'Вычислительная техника и информационные сети',q:'Оператор компьютерного аппаратного обеспечения',d:'Научишься собирать и настраивать компьютеры, подключать их к сети и находить неисправности.',learn:['Сборка и модернизация ПК','Установка ОС и программ','Создание локальной сети','Принтеры, сканеры, оргтехника'],work:['IT-отделы организаций','Сервисы ремонта компьютеров','Школы, банки, компании связи'],day:[['Утро','Разбор заявок от сотрудников'],['День','Ремонт ПК, установка программ'],['Вечер','Проверка сети, резервное копирование']],t:'Найди характеристики своего компьютера или телефона (процессор, память, система) и запиши.',s:'Информатика, математика, физика'}},
+{id:'road',col:'#e0a800',x:84,y:22,base:9,c:{R:3,C:1,E:1},
+ kz:{b:'Жол техникасы паркі',n:'Темір жол көлігінің көтергіш-көлік, құрылыс-жол машиналары мен механизмдерін техникалық пайдалану',q:'Жол машиналары мен механизмдерін реттеуші',d:'Кран, экскаватор, каток сияқты жол және құрылыс машиналарын баптауды, жөндеуді үйренесің.',learn:['Жол-құрылыс машиналарының құрылысы','Гидравлика және қозғалтқыштар','Техникалық қызмет көрсету және баптау','Еңбек қауіпсіздігі'],work:['Темір жол жөндеу бөлімшелері','Жол-құрылыс компаниялары','Арнайы техника парктері'],day:[['Таңертең','Машинаны жұмысқа дайындау'],['Күндіз','Ақауды анықтау, механизмді реттеу'],['Кешке','Жөндеу актісін толтыру']],t:'Жол жөндеу жұмысында қандай машиналар қолданылатынын бақылап, атауларын жаз.',s:'Физика, сызу, технология'},
+ ru:{b:'Парк дорожной техники',n:'Техническая эксплуатация подъёмно-транспортных, строительно-дорожных машин и механизмов железнодорожного транспорта',q:'Наладчик дорожных машин и механизмов',d:'Научишься настраивать и ремонтировать дорожные и строительные машины: краны, экскаваторы, катки.',learn:['Устройство дорожно-строительных машин','Гидравлика и двигатели','Техобслуживание и наладка','Охрана труда'],work:['Путевые ремонтные подразделения железной дороги','Дорожно-строительные компании','Парки спецтехники'],day:[['Утро','Подготовка машины к работе'],['День','Поиск неисправности, наладка механизма'],['Вечер','Заполнение акта ремонта']],t:'Понаблюдай за дорожным ремонтом и запиши, какие машины там работают.',s:'Физика, черчение, технология'}},
+{id:'cook',col:'#e0342f',x:14,y:70,base:11,c:{A:3,R:2,S:1},
+ kz:{b:'Асхана-мейрамхана',n:'Тамақтандыруды ұйымдастыру',q:'Аспазшы',d:'Ұлттық және әлемдік тағамдарды дайындауды, мәзір құруды, асүй тазалығын сақтауды үйренесің.',learn:['Ұлттық және еуропалық тағамдар','Нан-тоқаш, кондитер өнімдері','Калькуляция және мәзір құру','Санитария және тағам қауіпсіздігі'],work:['Кафе, мейрамхана, асханалар','Мектеп пен аурухана асханалары','Өз кафеңді ашу'],day:[['Таңертең','Өнімдерді қабылдау, дайындық'],['Күндіз','Тапсырыс бойынша тағам дайындау'],['Кешке','Асүйді тазалау, ертеңгі мәзірді жоспарлау']],t:'Отбасыңа бауырсақ пісіріп, бір порцияның өзіндік құнын есепте.',s:'Химия, биология, математика'},
+ ru:{b:'Кафе-ресторан',n:'Организация питания',q:'Повар',d:'Научишься готовить национальные и мировые блюда, составлять меню, соблюдать санитарию на кухне.',learn:['Национальная и европейская кухня','Хлебобулочные и кондитерские изделия','Калькуляция и составление меню','Санитария и безопасность пищи'],work:['Кафе, рестораны, столовые','Столовые школ и больниц','Своё кафе'],day:[['Утро','Приёмка продуктов, заготовки'],['День','Приготовление блюд по заказам'],['Вечер','Уборка кухни, план меню на завтра']],t:'Испеки баурсаки для семьи и посчитай себестоимость одной порции.',s:'Химия, биология, математика'}},
+{id:'gas',col:'#f07a1a',x:80,y:46,base:11,c:{R:3,C:2,I:1},
+ kz:{b:'Газ шаруашылығы',n:'Газбен қамтамасыз ету жабдықтары мен жүйелерін құрастыру және пайдалану',q:'Газ құбырларын пайдалану және жөндеу слесарі',d:'Газ құбырлары мен газ жабдықтарын қауіпсіз монтаждауды, тексеруді және жөндеуді үйренесің.',learn:['Газ құбырларын монтаждау','Газ жабдықтарын тексеру және жөндеу','Сызба оқу','Газ қауіпсіздігі ережелері'],work:['Газ тарату кәсіпорындары','Коммуналдық қызметтер','Құрылыс-монтаж компаниялары'],day:[['Таңертең','Нұсқама алу, құралдарды тексеру'],['Күндіз','Құбырларды тексеру, ақауды жөндеу'],['Кешке','Жұмыс нәтижесін журналға жазу']],t:'Үйдегі газ плитасын қауіпсіз пайдаланудың 5 ережесін жазып, отбасыңа түсіндір.',s:'Физика, химия, сызу'},
+ ru:{b:'Газовое хозяйство',n:'Монтаж и эксплуатация оборудования и систем газоснабжения',q:'Слесарь по эксплуатации и ремонту газопроводов',d:'Научишься безопасно монтировать, проверять и ремонтировать газопроводы и газовое оборудование.',learn:['Монтаж газопроводов','Проверка и ремонт газового оборудования','Чтение чертежей','Правила газовой безопасности'],work:['Газораспределительные предприятия','Коммунальные службы','Строительно-монтажные компании'],day:[['Утро','Инструктаж, проверка инструмента'],['День','Обход газопровода, устранение неисправности'],['Вечер','Запись результатов в журнал']],t:'Запиши 5 правил безопасного пользования газовой плитой и объясни их семье.',s:'Физика, химия, черчение'}},
+{id:'rail',col:'#7b3fc4',x:84,y:70,base:11,c:{R:3,C:1,S:1,E:1},
+ kz:{b:'Темір жол вокзалы',n:'Темір жолдың тартқыш жылжымалы құрамын пайдалану, жөндеу және техникалық қызмет көрсету',q:'Локомотив машинисінің көмекшісі',d:'Локомотивтің құрылысын, машинистке көмектесуді және жолда техникалық қызмет көрсетуді үйренесің.',learn:['Локомотивтің құрылысы','Тежегіш жүйелер мен электр жабдықтары','Қозғалыс қауіпсіздігі және сигналдар','Жолда ақауды жою'],work:['Локомотив деполары','Жүк және жолаушы пойыздары','Темір жол кәсіпорындары'],day:[['Рейс алдында','Медициналық тексеру, локомотивті қабылдау'],['Жолда','Сигналдарды бақылау, машинистке көмек'],['Рейстен кейін','Локомотивті тапсыру, есеп беру']],t:'Өз станцияңнан өтетін бір пойыздың маршрутын тауып, картаға сызып көр.',s:'Физика, математика, география'},
+ ru:{b:'Железнодорожный вокзал',n:'Эксплуатация, ремонт и техническое обслуживание тягового подвижного состава железных дорог',q:'Помощник машиниста локомотива',d:'Изучишь устройство локомотива, научишься помогать машинисту и обслуживать технику в пути.',learn:['Устройство локомотива','Тормозные системы и электрооборудование','Безопасность движения и сигналы','Устранение неисправностей в пути'],work:['Локомотивные депо','Грузовые и пассажирские поезда','Железнодорожные предприятия'],day:[['Перед рейсом','Медосмотр, приёмка локомотива'],['В пути','Контроль сигналов, помощь машинисту'],['После рейса','Сдача локомотива, отчёт']],t:'Найди маршрут одного поезда, проходящего через твою станцию, и нарисуй его на карте.',s:'Физика, математика, география'}}];
+
+const T={
+kz:{nMap:'Колледж-ауыл',nTest:'Тест',nRes:'Нәтиже',nAi:'AI-кеңесші',nWorld:'Әлем тәжірибесі',
+vT:'Әйтеке би көпсалалы колледжі — мамандықтар ауылы',vL:'Әр ғимарат — бір мамандық. Белгіні бас та, ішіне кір: не үйренесің, қайда жұмыс істейсің, кәсіпті қалай сынап көруге болады.',
+mapCol:'Колледж: тест',mapAi:'AI-кеңесші',hint:'Ғимаратты бас →',
+tilesT:'2026–2027 оқу жылына қабылдау',tilesL:'Колледж төмендегі 6 мамандық бойынша студенттер қабылдайды.',base:n=>n+' сынып негізінде',
+h1:'Саған қай ғимарат лайық?',lead:'24 қысқа сұраққа жауап бер — қызығушылығың мен қабілетің бойынша 6 мамандықтың қайсысы сәйкес келетінін көресің.',
+p1:'1-бөлім · Қызығушылық: «Маған ұнайды…»',p2:'2-бөлім · Қабілет: «Менде жақсы шығады…»',of:'/',a:['Жоқ','Біршама','Иә'],prev:'← Артқа',reset:'Басынан',toRes:'Нәтижені көру',
+radarNote:'Профиль жауап берген сайын өзгереді. Холланд RIASEC моделі (АҚШ).',
+resNone:'Нәтиже әлі жоқ',resNoneL:'Тестті тапсыр — мұнда сенің профилің мен колледж мамандықтарына сәйкестігің шығады.',
+resT:'Сенің типің: ',resL:'Ең күшті үш бағытың. Төменде — колледждің 6 мамандығына сәйкестігің. Мамандықты бас — ішіне кіресің.',topSpec:'Мамандықтарға сәйкестік',
+pathT:'Білім траекториясы (Сингапур, MySkillsFuture)',path:[['Қазір','9 немесе 11-сынып: керекті пәндерге назар аудар'],['Колледж','Мамандық пен біліктілік алу, өндірістік практика'],['Жұмыс','Кәсіпорында маман болып жұмыс бастау'],['Даму','Қаласаң — ЖОО-да қысқартылған бағдарлама бойынша оқу']],
+askAi:'AI-кеңесшіден сұрау',copy:'Нәтижені көшіру',copied:'Көшірілді',
+back:'← Ауылға оралу',qual:'Біліктілік',learnT:'Не үйренесің',workT:'Қайда жұмыс істейсің',subjT:'Маңызды пәндер',dayT:'Маманның бір күні',tryT:'Кәсіпті сынап көр (Финляндия, TET)',fit:'Саған сәйкестігі',fitNo:'Сәйкестікті білу үшін тестті тапсыр',toTest:'Тест тапсыру',askThis:'Осы мамандық туралы AI-дан сұрау',othersT:'Басқа ғимараттар',codeT:'RIASEC типі',
+askQ:n=>n+' мамандығы туралы айтып берші: маған сәйкес пе, қандай пәндерге дайындалу керек?',
+aiT:'AI-кеңесші',aiLead:'Мамандық, колледж, пәндер туралы сұра. Кеңесші сенің тест нәтижеңді және колледждің 6 мамандығын біледі.',send:'Жіберу',ph:'Сұрағыңды жаз…',sugT:'Сұрақ үлгілері',
+sug:['Маған қай мамандық жақсырақ сәйкес келеді?','9-сыныптан кейін қай мамандыққа түсуге болады?','Локомотив машинисінің көмекшісі болу үшін не керек?','Ата-анам басқа мамандықты қалайды. Не істеуім керек?'],
+hello:'Сәлем! Мен — Әйтеке би колледж-ауылының AI-кеңесшісімін. Тестті тапсырсаң, нақтырақ кеңес беремін. Не туралы сұрағың келеді?',
+aiOn:'AI қосулы (Claude).',aiOff:'AI режимі осы жерде қолжетімсіз — жауаптар мамандықтар деректерінен беріледі.',aiWait:'AI-ға қосылуда…',think:'Ойлануда…',aiErr:'AI жауап бере алмады. Кейінірек қайталап көр.',
+fbFound:'Колледж мамандықтарынан табылды:',fbNone:'Бұл сұраққа дайын жауап таппадым. Тестті тапсырып, «Нәтиже» бөлімін қара немесе колледждің қабылдау комиссиясынан сұра.',fbTop:'Тест нәтижеңе қарай ең лайық мамандықтар:',fbNoTest:'Алдымен тестті тапсыр — сонда нақты мамандықты ұсынамын.',fb9:'9-сынып негізінде: ',fb11:'11-сынып негізінде: ',
+wT:'Әлем тәжірибесінен алынған',wLead:'Платформаның әр модулі шетелдік тиімді тәжірибеге негізделген және колледжге бейімделген.',here:'Платформада:',
+w:[['АҚШ','Холланд RIASEC және O*NET Interest Profiler','Еңбек департаменті әзірлеген тегін онлайн-тест: қызығушылық 6 типке бөлінеді, әр типке мамандықтар сәйкестендіріледі.','24 сұрақтық тест, тірі RIASEC-профиль және 6 мамандыққа сәйкестік.'],
+['Германия','Check-U (Федералдық еңбек агенттігі)','Оқушы қызығушылығы мен қабілетін бөлек бағалап, кәсіптік оқу (дуалды жүйе) бағыттарын ұсынатын онлайн-құрал.','«Қабілет» бөлімі: нәтиже қызығушылық пен қабілеттің қосындысы бойынша есептеледі.'],
+['Финляндия','TET — жұмыс өмірімен танысу кезеңі','Жоғары сынып оқушылары нақты кәсіпорында қысқа мерзім жұмыс істеп, кәсіпті өз көзімен көреді.','Әр ғимаратта «Маманның бір күні» және «Кәсіпті сынап көр» тапсырмасы.'],
+['Сингапур','MySkillsFuture for Students және ECG кеңесшілері','Ұлттық портал: өзін-өзі бағалау, мамандықтар мен білім жолдарын зерттеу, кәсіптік бағдар кеңесшісімен жұмыс.','Білім траекториясы картасы және 24/7 AI-кеңесші.']],
+foot1:'«Кәсіп жолы AI» — Әйтеке би көпсалалы колледжінің кәсіптік бағдар платформасы. «Үздік кәсіби бағдар беруші-2026» байқауы, 1-тапсырма «AI және кәсіби бағдар».',
+foot2:'Мамандықтар — колледждің 2026–2027 оқу жылына қабылдау тізімі бойынша. Тест нәтижесі — бағдар, түпкілікті шешім емес: мұғаліміңмен және ата-анаңмен ақылдас.'},
+ru:{nMap:'Колледж-аул',nTest:'Тест',nRes:'Результат',nAi:'AI-консультант',nWorld:'Мировой опыт',
+vT:'Многопрофильный колледж Айтеке би — аул профессий',vL:'Каждое здание — одна специальность. Нажми на метку и зайди внутрь: чему научишься, где будешь работать, как попробовать профессию.',
+mapCol:'Колледж: тест',mapAi:'AI-консультант',hint:'Нажми на здание →',
+tilesT:'Приём на 2026–2027 учебный год',tilesL:'Колледж принимает студентов по 6 специальностям.',base:n=>'на базе '+n+' класса',
+h1:'Какое здание подходит тебе?',lead:'Ответь на 24 коротких вопроса — узнаешь, какая из 6 специальностей подходит по интересам и способностям.',
+p1:'Часть 1 · Интересы: «Мне нравится…»',p2:'Часть 2 · Способности: «У меня хорошо получается…»',of:'/',a:['Нет','Отчасти','Да'],prev:'← Назад',reset:'Сначала',toRes:'Смотреть результат',
+radarNote:'Профиль меняется с каждым ответом. Модель RIASEC Холланда (США).',
+resNone:'Результата пока нет',resNoneL:'Пройди тест — здесь появится твой профиль и совпадение со специальностями колледжа.',
+resT:'Твой тип: ',resL:'Три самых сильных направления. Ниже — совпадение с 6 специальностями колледжа. Нажми на специальность, чтобы зайти внутрь.',topSpec:'Совпадение со специальностями',
+pathT:'Образовательная траектория (Сингапур, MySkillsFuture)',path:[['Сейчас','9 или 11 класс: обрати внимание на нужные предметы'],['Колледж','Специальность и квалификация, производственная практика'],['Работа','Начать работать специалистом на предприятии'],['Развитие','По желанию — вуз по сокращённой программе']],
+askAi:'Спросить AI-консультанта',copy:'Скопировать результат',copied:'Скопировано',
+back:'← Вернуться в аул',qual:'Квалификация',learnT:'Чему научишься',workT:'Где работать',subjT:'Важные предметы',dayT:'Один день специалиста',tryT:'Попробуй профессию (Финляндия, TET)',fit:'Совпадение с тобой',fitNo:'Пройди тест, чтобы узнать совпадение',toTest:'Пройти тест',askThis:'Спросить AI об этой специальности',othersT:'Другие здания',codeT:'Тип RIASEC',
+askQ:n=>'Расскажи о специальности «'+n+'»: подходит ли она мне и к каким предметам готовиться?',
+aiT:'AI-консультант',aiLead:'Спроси о профессиях, колледже, предметах. Консультант знает твой результат теста и 6 специальностей колледжа.',send:'Отправить',ph:'Напиши вопрос…',sugT:'Примеры вопросов',
+sug:['Какая специальность мне подходит лучше всего?','Куда можно поступить после 9 класса?','Что нужно, чтобы стать помощником машиниста локомотива?','Родители хотят другую профессию. Что делать?'],
+hello:'Привет! Я — AI-консультант колледж-аула Айтеке би. Если пройдёшь тест, дам более точный совет. О чём хочешь спросить?',
+aiOn:'AI включён (Claude).',aiOff:'Режим AI здесь недоступен — ответы даются из данных о специальностях.',aiWait:'Подключение к AI…',think:'Думаю…',aiErr:'AI не смог ответить. Попробуй позже.',
+fbFound:'Нашлось среди специальностей колледжа:',fbNone:'Готового ответа не нашёл. Пройди тест и посмотри «Результат» или спроси приёмную комиссию колледжа.',fbTop:'По результату теста тебе больше всего подходят:',fbNoTest:'Сначала пройди тест — тогда предложу конкретную специальность.',fb9:'На базе 9 класса: ',fb11:'На базе 11 класса: ',
+wT:'Взято из мирового опыта',wLead:'Каждый модуль платформы основан на зарубежной эффективной практике и адаптирован для колледжа.',here:'На платформе:',
+w:[['США','RIASEC Холланда и O*NET Interest Profiler','Бесплатный онлайн-тест Министерства труда: интересы делятся на 6 типов, к каждому подобраны профессии.','Тест из 24 вопросов, живой RIASEC-профиль и совпадение с 6 специальностями.'],
+['Германия','Check-U (Федеральное агентство по труду)','Онлайн-инструмент: отдельно оценивает интересы и способности и предлагает направления профобучения (дуальная система).','Блок «Способности»: результат считается по сумме интересов и способностей.'],
+['Финляндия','TET — период знакомства с трудовой жизнью','Старшеклассники на короткий срок выходят работать на реальное предприятие и видят профессию своими глазами.','В каждом здании — «Один день специалиста» и задание «Попробуй профессию».'],
+['Сингапур','MySkillsFuture for Students и консультанты ECG','Национальный портал: самооценка, изучение профессий и образовательных путей, работа с профконсультантом.','Карта образовательной траектории и AI-консультант 24/7.']],
+foot1:'«Кәсіп жолы AI» — платформа профориентации многопрофильного колледжа Айтеке би. Конкурс «Үздік кәсіби бағдар беруші-2026», задание 1 «AI и профориентация».',
+foot2:'Специальности — по списку приёма колледжа на 2026–2027 учебный год. Результат теста — ориентир, а не окончательное решение: посоветуйся с учителем и родителями.'}};
+
+let S={lang:'kz',ans:{},q:0};
+try{const s=JSON.parse(localStorage.getItem('kj2')||'null');if(s)S={...S,...s}}catch(e){}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=()=>T[S.lang];
+const save=()=>{try{localStorage.setItem('kj2',JSON.stringify({lang:S.lang,ans:S.ans,q:S.q}))}catch(e){}};
+const done=()=>Object.keys(S.ans).length;
+const D=p=>p[S.lang];
+const svg=id=>`<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[id]}</svg>`;
+const codeOf=p=>Object.keys(p.c).sort((a,b)=>p.c[b]-p.c[a]);
+
+function scores(){const r={};TYPES.forEach(t=>{let s=0,m=0;Q.forEach((q,i)=>{if(q[0]!==t)return;const w=q[3]?1.5:1;m+=2*w;if(S.ans[i]!=null)s+=S.ans[i]*w});r[t]=m?s/m:0});return r}
+function ranked(){const sc=scores();return SP.map(p=>{let s=0,m=0;for(const t in p.c){s+=p.c[t]*sc[t];m+=p.c[t]}return{p,v:Math.round(100*s/m)}}).sort((a,b)=>b.v-a.v)}
+function fitOf(id){return ranked().find(r=>r.p.id===id).v}
+function topTypes(){const sc=scores();return TYPES.map(t=>[t,sc[t]]).sort((a,b)=>b[1]-a[1])}
+
+function drawMap(){const l=L();
+ $('map').setAttribute('aria-label',l.vT);
+ $('map').innerHTML=SP.map(p=>`<a class="pin" href="#${p.id}" style="left:${p.x}%;top:${p.y}%;--c:${p.col}"><span class="dot"></span><span class="lbl">${esc(D(p).b)}</span></a>`).join('')+
+  `<a class="pin main" href="#test" style="left:50%;top:30%;--c:#1240e0"><span class="dot"></span><span class="lbl">${esc(l.mapCol)}</span></a>`+
+  `<a class="pin main" href="#ai" style="left:59%;top:56%;--c:#ff6a2b"><span class="dot"></span><span class="lbl">${esc(l.mapAi)}</span></a>`+
+  `<div class="hint">${esc(l.hint)}</div>`}
+function drawTiles(){const l=L();$('tiles').innerHTML=SP.map(p=>`<a class="tile" href="#${p.id}" style="--c:${p.col}"><span class="ic" style="color:${p.col}">${svg(p.id)}</span><span><h3>${esc(D(p).n)}</h3><p>${esc(D(p).q)}</p><span class="base">${esc(l.base(p.base))}</span></span></a>`).join('')}
+
+function drawQ(){const l=L(),i=Math.min(S.q,Q.length-1),q=Q[i];
+ $('qpart').textContent=q[3]?l.p2:l.p1;$('qnum').textContent=(i+1)+' '+l.of+' '+Q.length;
+ $('qbar').style.width=(100*done()/Q.length)+'%';
+ $('qtext').textContent=S.lang==='kz'?q[1]:q[2];
+ $('opts').innerHTML=l.a.map((a,k)=>`<button data-k="${k}" class="${S.ans[i]===k?'on':''}">${esc(a)}</button>`).join('');
+ $('prev').disabled=i===0}
+function drawRadar(){const sc=scores(),cx=170,cy=160,R=115,pt=(k,r)=>{const a=-Math.PI/2+k*Math.PI/3;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ let g='';[1,.66,.33].forEach(f=>{g+=`<polygon points="${TYPES.map((t,k)=>pt(k,R*f).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
+ TYPES.forEach((t,k)=>{const[x,y]=pt(k,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`;const[lx,ly]=pt(k,R+24);g+=`<text x="${lx}" y="${ly+4}" text-anchor="middle">${t} · ${Math.round(sc[t]*100)}%</text>`});
+ g+=`<polygon points="${TYPES.map((t,k)=>pt(k,Math.max(6,R*sc[t])).join(',')).join(' ')}" fill="#1240e055" stroke="var(--blue2)" stroke-width="3" stroke-linejoin="round"/>`;
+ TYPES.forEach((t,k)=>{const[x,y]=pt(k,Math.max(6,R*sc[t]));g+=`<circle cx="${x}" cy="${y}" r="5" fill="#ff6a2b"/>`});
+ $('radar').innerHTML=g;
+ $('legend').innerHTML=TYPES.map(t=>`<div><b>${t}</b> — ${esc(TN[S.lang][t])}</div>`).join('')}
+function drawRes(){const l=L(),has=done()>=6;
+ if(!has){$('resTitle').textContent=l.resNone;$('resLead').textContent=l.resNoneL;$('types').innerHTML=''}
+ else{const tt=topTypes().slice(0,3);$('resTitle').textContent=l.resT+tt.map(t=>TN[S.lang][t[0]]).join(' · ');$('resLead').textContent=l.resL;
+  $('types').innerHTML=tt.map(([t,v])=>`<div class="type"><div class="pct">${Math.round(v*100)}%</div><h3>${t} — ${esc(TN[S.lang][t])}</h3><p>${esc(TD[S.lang][t])}</p></div>`).join('')}
+ $('rank').innerHTML=ranked().map(({p,v})=>`<a href="#${p.id}" style="--c:${p.col}"><span><b>${esc(D(p).q)}</b><br><span class="small">${esc(D(p).n)}</span></span><strong>${has?v+'%':'—'}</strong><span class="rb"><i style="width:${has?v:0}%"></i></span></a>`).join('');
+ $('path').innerHTML=l.path.map(s=>`<div><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('');
+ $('askAi').classList.toggle('hide',!has);$('copy').classList.toggle('hide',!has)}
+function drawWorld(){const l=L();$('wcards').innerHTML=l.w.map(w=>`<div class="card"><div class="flag">${esc(w[0])}</div><h3>${esc(w[1])}</h3><p>${esc(w[2])}</p><div class="here"><b>${l.here}</b> ${esc(w[3])}</div></div>`).join('')}
+
+function drawInst(id,anim){const l=L(),p=SP.find(s=>s.id===id),d=D(p),has=done()>=6;
+ $('instView').innerHTML=`<div class="ihead${anim?' in':''}" style="--c:${p.col};--img:url(in-${p.id}.png)">
+  <div class="blur"></div><div class="pic" role="img" aria-label="${esc(d.b)}"><i></i></div><div class="shade"></div>
+  <div class="w"><div class="txt">
+   <a class="back" href="#home">${esc(l.back)}</a>
+   <div class="kicker">${esc(d.b)} · <span class="code">${codeOf(p).map(t=>`<span style="color:${p.col}">${t}</span>`).join('')}</span></div>
+   <h1>${esc(d.n)}</h1>
+   <div class="qual">${esc(l.qual)}: ${esc(d.q)}</div>
+   <p>${esc(d.d)}</p>
+   <div class="badges"><span style="background:${p.col}">${esc(l.base(p.base))}</span><span>${has?esc(l.fit)+': '+fitOf(id)+'%':esc(l.fitNo)}</span></div>
+  </div></div>
+ </div>
+ <section style="--c:${p.col}"><div class="w">
+  <div class="icols">
+   <div class="card"><h3>${esc(l.learnT)}</h3><ul>${d.learn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="card"><h3>${esc(l.workT)}</h3><ul>${d.work.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="card"><h3>${esc(l.subjT)}</h3><p>${esc(d.s)}</p><h3 style="margin-top:14px">${esc(l.codeT)}</h3><p>${codeOf(p).map(t=>t+' — '+esc(TN[S.lang][t])).join('<br>')}</p></div>
+  </div>
+  <h2 style="margin-top:40px">${esc(l.dayT)}</h2>
+  <div class="day">${d.day.map(x=>`<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('')}</div>
+  <div class="trybox"><b>${esc(l.tryT)}</b><p style="margin:6px 0 0;font-size:18px">${esc(d.t)}</p></div>
+  <div class="tools">${has?'':`<a class="btn" href="#test">${esc(l.toTest)}</a>`}<button class="btn acc" id="askThis">${esc(l.askThis)}</button></div>
+  <h3 style="margin-top:32px">${esc(l.othersT)}</h3>
+  <div class="others">${SP.filter(s=>s.id!==id).map(s=>`<a href="#${s.id}" style="background:${s.col}">${esc(D(s).b)}</a>`).join('')}</div>
+ </div></section>`;
+ $('askThis').onclick=()=>{location.hash='ai';setTimeout(()=>ask(l.askQ(d.n)),50)}}
+
+function drawStatic(){const l=L();document.documentElement.lang=S.lang==='kz'?'kk':'ru';
+ document.querySelectorAll('[data-i]').forEach(e=>{const v=l[e.dataset.i];if(typeof v==='string')e.textContent=v});
+ $('msg').placeholder=l.ph;$('lkz').setAttribute('aria-pressed',S.lang==='kz');$('lru').setAttribute('aria-pressed',S.lang==='ru');
+ $('sugg').innerHTML=l.sug.map(s=>`<button>${esc(s)}</button>`).join('');
+ if(!chat.length)$('log').innerHTML=`<div class="msg a">${esc(l.hello)}</div>`;setStatus()}
+function route(){const h=location.hash.slice(1),sp=SP.find(s=>s.id===h);
+ $('homeView').classList.toggle('hide',!!sp);$('instView').classList.toggle('hide',!sp);
+ if(sp){drawInst(h,true);window.scrollTo(0,0)}else{$('map').classList.remove('zoom');const el=h&&$(h);if(el)el.scrollIntoView();else window.scrollTo(0,0)}
+ const door=$('door');if(door.classList.contains('on')){door.classList.add('out');door.classList.remove('on');setTimeout(()=>door.classList.remove('out'),500)}}
+/* "walk into the building": zoom the map toward the pin, then the interior fades in */
+const still=matchMedia('(prefers-reduced-motion: reduce)');let going=false;
+function go(p,fromMap){if(going)return;going=true;const door=$('door'),map=$('map');
+ door.style.setProperty('--c',p.col);door.style.setProperty('--img',`url(in-${p.id}.png)`);
+ if(fromMap){map.style.transformOrigin=`${p.x}% ${p.y}%`;map.classList.add('zoom')}
+ setTimeout(()=>door.classList.add('on'),fromMap?380:0);
+ setTimeout(()=>{going=false;location.hash=p.id},fromMap?900:520)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||still.matches)return;
+ const p=SP.find(s=>'#'+s.id===a.getAttribute('href'));if(!p||location.hash==='#'+p.id)return;
+ e.preventDefault();go(p,!!a.closest('#map'))});
+/* preload interiors so the door shows a picture at once */
+SP.forEach(p=>{const im=new Image();im.src=`in-${p.id}.png`});
+function all(){drawStatic();drawMap();drawTiles();drawQ();drawRadar();drawRes();drawWorld();const h=location.hash.slice(1);if(SP.some(s=>s.id===h))drawInst(h,false)}
+
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ans[Math.min(S.q,Q.length-1)]=+b.dataset.k;if(S.q<Q.length-1)S.q++;save();drawQ();drawRadar();drawRes();if(done()===Q.length)$('result').scrollIntoView()});
+$('prev').onclick=()=>{if(S.q>0)S.q--;save();drawQ()};
+$('reset').onclick=()=>{S.ans={};S.q=0;save();drawQ();drawRadar();drawRes()};
+$('lkz').onclick=()=>{S.lang='kz';save();all()};$('lru').onclick=()=>{S.lang='ru';save();all()};
+$('copy').onclick=async()=>{const l=L(),t=l.resT+topTypes().slice(0,3).map(t=>TN[S.lang][t[0]]).join(', ')+'\n'+ranked().map(r=>D(r.p).q+' — '+r.v+'%').join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent=l.copied}catch(e){}};
+$('askAi').onclick=()=>{$('ai').scrollIntoView();ask(L().sug[0])};
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value.trim();if(v){$('msg').value='';ask(v)}});
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askForm').requestSubmit()}});
+addEventListener('hashchange',route);
+
+let chat=[],AI=undefined,busy=false;
+function setStatus(){const l=L();$('aiStatus').textContent=AI===undefined?l.aiWait:AI?l.aiOn:l.aiOff}
+function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+function context(){const has=done()>=6,lang=S.lang==='kz'?'Kazakh':'Russian';
+ return `You are the AI career-guidance advisor of "Кәсіп жолы AI", the platform of Aiteke bi multidisciplinary college (Aktobe region, Kazakhstan), talking to a school student (grades 8-11). Answer ONLY in ${lang}, in simple friendly words, 3-7 short sentences or a short list, no markdown headings. The college admits students for 2026-2027 in these 6 specialties (specialty → qualification, school-grade base, RIASEC): ${SP.map(p=>p.ru.n+' → '+p.ru.q+', base '+p.base+' grade, '+codeOf(p).join('')).join('; ')}. Recommend from these 6 when relevant and explain the link to RIASEC types. Do not invent study durations, scores, salaries, dormitory or admission details: say to check with the college admission office. Encourage talking with parents and teachers and visiting the college. `+
+ (has?`Student's RIASEC profile (0-100%): ${TYPES.map(t=>t+'='+Math.round(scores()[t]*100)).join(', ')}. Match with the 6 specialties: ${ranked().map(r=>r.p.ru.q+' '+r.v+'%').join(', ')}.`:'The student has not taken the test yet; you may suggest taking it.')}
+function fallback(q){const l=L(),s=q.toLowerCase(),words=s.split(/[^\p{L}]+/u).filter(w=>w.length>3).map(w=>w.slice(0,5));
+ if(/9[- ]?(сынып|класс)/.test(s))return l.fb9+SP.filter(p=>p.base===9).map(p=>D(p).q).join(', ');
+ if(/11[- ]?(сынып|класс)/.test(s))return l.fb11+SP.filter(p=>p.base===11).map(p=>D(p).q).join(', ');
+ if(/сәйкес|лайық|подход|лучше/.test(s))return done()>=6?l.fbTop+'\n'+ranked().slice(0,3).map(r=>'• '+D(r.p).q+' — '+r.v+'%').join('\n'):l.fbNoTest;
+ const hit=SP.filter(p=>words.some(w=>(p.kz.n+p.kz.q+p.kz.d+p.ru.n+p.ru.q+p.ru.d).toLowerCase().includes(w)));
+ if(hit.length)return l.fbFound+'\n'+hit.slice(0,2).map(p=>'• '+D(p).q+' ('+D(p).n+') — '+D(p).d+' '+l.subjT+': '+D(p).s+'.').join('\n');
+ return l.fbNone}
+async function ask(q){if(busy)return;const l=L();add('u',q);chat.push({role:'user',content:q});
+ if(!AI){const a=fallback(q);add('a',a);chat.push({role:'assistant',content:a});return}
+ busy=true;$('send').disabled=true;const d=add('a',l.think);
+ let msgs=chat.slice(-10);if(msgs[0].role!=='user')msgs=msgs.slice(1);
+ msgs=msgs.map((m,i)=>i===0?{role:'user',content:context()+'\n\nStudent: '+m.content}:m);
+ try{const r=await AI(msgs,{modelTier:'quick',cache:false,onText:({text})=>{d.textContent=text;$('log').scrollTop=1e9}});d.textContent=r.text;chat.push({role:'assistant',content:r.text})}
+ catch(e){if(e&&e.code==='not_granted'){AI=null;setStatus();const a=fallback(q);d.textContent=a;chat.push({role:'assistant',content:a})}else{d.textContent=l.aiErr;chat.pop()}}
+ busy=false;$('send').disabled=false}
+
+all();route();
+const to=setTimeout(()=>{if(AI===undefined){AI=null;setStatus()}},12000);
+(async()=>{try{const s=await window.claude?.use?.('sample');clearTimeout(to);AI=s||null}catch(e){AI=null}setStatus()})();
+}
+</script>
+</body>
+</html>
